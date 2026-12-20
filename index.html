@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="P2P Control">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css"><title>P2P Control</title>
+</head>
+<body>
+<header class="top"><div class="brand"><div class="logo">P</div><div><b>P2P CONTROL</b><small>PERSONAL FINANCE TRACKER</small></div></div><button class="iconbtn" id="backupQuick" aria-label="Резервная копия">⇧</button></header>
+<main id="app">
+<section class="screen active" id="home">
+<div class="hero"><div class="eyebrow">ОБЩИЙ КАПИТАЛ</div><div class="big" id="totalCapital">20 000,00 ₽</div><div class="hero-sub"><span>Начальный капитал</span><b id="initialCapital">20 000 ₽</b></div><div class="hero-grid"><div><small>Реализованная прибыль</small><b id="realized">0 ₽</b></div><div><small>Нереализованная прибыль</small><b id="unrealized">0 ₽</b></div></div></div>
+<div class="stats-grid">
+<div class="card"><small>Прибыль сегодня</small><strong id="todayProfit" class="positive">0 ₽</strong></div>
+<div class="card"><small>Сделок сегодня</small><strong id="todayCount">0</strong></div>
+<div class="card"><small>Оборот сегодня</small><strong id="todayTurnover">0 ₽</strong></div>
+<div class="card"><small>USDT на бирже</small><strong id="usdtBalance">0 USDT</strong></div>
+</div>
+<div class="card exchange"><div><small>Рублёвая оценка биржи</small><h2 id="exchangeRub">0 ₽</h2></div><div class="rate"><small>Курс USDT</small><b id="rateLabel">90 ₽</b></div></div>
+<div class="section-head"><h2>Банковские балансы</h2><button class="textbtn" data-go="banks">Все банки →</button></div><div id="homeBanks" class="bank-list"></div>
+<div class="section-head"><h2>Динамика капитала</h2></div><div class="card chart-card"><canvas id="capitalChart" height="160"></canvas><div class="chart-legend"><span>● Капитал</span><span id="chartPeriod">История закрытых дней</span></div></div>
+<div class="section-head"><h2>Последние операции</h2><button class="textbtn" data-go="deals">Все →</button></div><div id="recent" class="list"></div>
+<button class="primary wide" data-action="newdeal">＋ Добавить сделку</button>
+</section>
+<section class="screen" id="deals">
+<div class="page-title"><div><div class="eyebrow">ЖУРНАЛ</div><h1>Сделки</h1></div><button class="primary" data-action="newdeal">＋ Сделка</button></div>
+<div class="filters"><select id="dealBankFilter"><option value="">Все банки</option></select><select id="dealTypeFilter"><option value="">Все операции</option><option value="buy">Покупка</option><option value="sell">Продажа</option></select></div>
+<div id="dealList" class="list"></div>
+</section>
+<section class="screen" id="banks">
+<div class="page-title"><div><div class="eyebrow">АКТИВЫ</div><h1>Банки</h1></div></div>
+<div id="bankCards" class="bank-list"></div>
+<div class="note">Корректировка фиксирует фактический остаток и сохраняет разницу в истории. Она не считается торговой прибылью.</div>
+</section>
+<section class="screen" id="stats">
+<div class="page-title"><div><div class="eyebrow">ОТЧЁТЫ</div><h1>Статистика</h1></div></div>
+<div class="periods"><button class="period active" data-period="day">День</button><button class="period" data-period="week">Неделя</button><button class="period" data-period="month">Месяц</button><button class="period" data-period="all">Всё время</button></div>
+<div class="stats-grid"><div class="card"><small>Прибыль периода</small><strong id="periodProfit">0 ₽</strong></div><div class="card"><small>Количество сделок</small><strong id="periodCount">0</strong></div><div class="card"><small>Оборот</small><strong id="periodTurnover">0 ₽</strong></div><div class="card"><small>Всего прибыль</small><strong id="allProfit">0 ₽</strong></div></div>
+<div class="section-head"><h2>Прибыль</h2></div><div class="card chart-card"><canvas id="profitChart" height="170"></canvas></div>
+<div class="section-head"><h2>Оборот по банкам</h2></div><div class="card" id="bankTurnover"></div>
+<div class="section-head"><h2>Прибыль по банкам</h2></div><div class="card" id="bankProfit"></div>
+<div class="section-head"><h2>Закрытые дни</h2><button class="textbtn" data-action="closeDay">Закрыть сегодня</button></div><div id="dayList" class="list"></div>
+</section>
+<section class="screen" id="settings">
+<div class="page-title"><div><div class="eyebrow">КОНФИГУРАЦИЯ</div><h1>Настройки</h1></div></div>
+<div class="card settings-card"><h3>Баланс биржи</h3><label>Текущий курс USDT, ₽<input id="rateInput" type="number" step="0.01" min="0"></label><button class="primary wide" data-action="saveRate">Сохранить курс</button><div class="divider"></div><label>Ручная операция USDT<input id="exchangeQty" type="number" step="0.000001" placeholder="Количество (можно со знаком −)"></label><label>Причина<input id="exchangeReason" placeholder="Например, пополнение биржи"></label><label>Себестоимость за 1 USDT, ₽ <input id="exchangeCost" type="number" step="0.0001" placeholder="Для поступления; для списания не нужно"></label><button class="secondary wide" data-action="exchangeAdjust">Записать изменение</button><p class="muted">Поступление требует указать себестоимость. Списание уменьшает запас по средневзвешенной стоимости.</p></div>
+<div class="card settings-card"><h3>Резервное копирование</h3><p class="muted">Данные хранятся локально в Safari. Регулярно сохраняйте JSON-файл в iCloud Drive или «Файлы».</p><button class="primary wide" data-action="exportJSON">Экспорт полной копии JSON</button><label class="filelabel">Импорт JSON-копии<input type="file" id="importFile" accept=".json,application/json"></label><button class="secondary wide" data-action="exportCSV">Экспорт сделок CSV</button></div>
+<div class="card settings-card"><h3>Закрытие дня</h3><p class="muted">Создаёт снимок активов и статистики. История сделок не меняется.</p><button class="secondary wide" data-action="closeDay">Закрыть текущий день</button></div>
+<div class="card settings-card"><h3>Данные приложения</h3><button class="danger wide" data-action="reset">Сбросить все данные</button></div>
+<div class="warning">⚠️ Это инструмент учёта, а не банковское приложение. Он не подтверждает фактические платежи. Сверяйте записи с выписками и ордерами. Не храните здесь пароли, PIN-коды или SMS-коды.</div>
+<div class="muted center">P2P Control · данные остаются на устройстве</div>
+</section>
+</main>
+<nav class="tabbar"><button class="tab active" data-tab="home"><i>⌂</i><span>Главная</span></button><button class="tab" data-tab="deals"><i>⇄</i><span>Сделки</span></button><button class="tab" data-tab="banks"><i>▤</i><span>Банки</span></button><button class="tab" data-tab="stats"><i>▥</i><span>Статистика</span></button><button class="tab" data-tab="settings"><i>⚙</i><span>Настройки</span></button></nav>
+<div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Новая сделка</h2><button class="iconbtn" data-action="closeModal">✕</button></div><form id="dealForm">
+<input type="hidden" id="dealId"><label>Тип операции<select id="fType"><option value="buy">Покупка USDT</option><option value="sell">Продажа USDT</option></select></label>
+<label>Банк<select id="fBank"><option value="tbank">Т-БАНК</option><option value="sber">СБЕРБАНК</option><option value="alfa">АЛЬФА-БАНК</option></select></label>
+<div class="formrow"><label>Сумма, ₽<input id="fRub" type="number" min="0" step="0.01" required></label><label>Количество USDT<input id="fUsdt" type="number" min="0" step="0.000001" required></label></div>
+<div class="formrow"><label>Курс, ₽<input id="fRate" type="number" min="0" step="0.0001" required></label><label>Комиссия<input id="fFee" type="number" min="0" step="0.000001" value="0"></label></div>
+<label>Валюта комиссии<select id="fFeeCurrency"><option value="USDT">USDT</option><option value="RUB">RUB</option></select></label>
+<label>Дата и время<input id="fDate" type="datetime-local" required></label><label>Номер ордера<input id="fOrder" placeholder="Необязательно"></label>
+<label>Статус<select id="fStatus"><option value="completed">Исполнена</option><option value="pending">Ожидает</option><option value="cancelled">Отменена</option></select></label>
+<label>Комментарий<textarea id="fComment" rows="2" placeholder="Необязательно"></textarea></label>
+<div class="formhint" id="formHint">Покупка уменьшит рублёвый баланс банка и увеличит остаток USDT.</div>
+<button class="primary wide" type="submit">Сохранить сделку</button><button class="danger wide hidden" type="button" id="deleteDeal">Удалить сделку</button>
+</form></div></div>
+<div class="toast" id="toast"></div><script src="db.js"></script><script src="accounting.js"></script><script src="analytics.js"></script><script src="app.js"></script>
+</body></html>
